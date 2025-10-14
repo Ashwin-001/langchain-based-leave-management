@@ -1,0 +1,45 @@
+.auth-form-container {
+  background: #fff;
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  max-width: 400px;
+  margin: 80px auto;
+}
+
+.auth-form-container h2 {
+  margin-bottom: 20px;
+  color: #3b82f6;
+}
+
+.auth-form-container form label {
+  display: block;
+  margin-bottom: 6px;
+  color: #555;
+  font-weight: 500;
+}
+
+.auth-form-container form input,
+.auth-form-container form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+
+.auth-form-container .request-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.auth-form-container a {
+  color: #6c4cff;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.auth-form-container a:hover {
+  text-decoration: underline;
+}
