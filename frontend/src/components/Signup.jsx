@@ -38,8 +38,8 @@ const Signup = () => {
         </select>
         <label>Username:</label>
         <input type="text" value={username} onChange={e => setUsername(e.target.value)} required />
-        <label>Password:</label>
-        <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+  <label>Password:</label>
+  <input type="password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={72} />
         <button className="request-btn" type="submit">Sign Up</button>
       </form>
       {error && <div style={{ color: "red", marginTop: 10 }}>{error}</div>}

@@ -1,18 +1,27 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../assets/Navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const username = localStorage.getItem("username");
-  const role = localStorage.getItem("role");
+  const [username, setUsername] = useState(() => localStorage.getItem("username"));
+  const [role, setRole] = useState(() => localStorage.getItem("role"));
+
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === "username") setUsername(e.newValue);
+      if (e.key === "role") setRole(e.newValue);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("username");
     localStorage.removeItem("role");
+    setUsername(null);
+    setRole(null);
     navigate("/");
-    // reload to ensure UI updates elsewhere
-    window.location.reload();
   };
 
   return (

@@ -10,19 +10,23 @@ const Login = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    api.post("/login", { username, password, role })
-      .then(res => {
-        if (res.data.error) {
-          setError(res.data.error);
-        } else {
-          // Save user info to localStorage/sessionStorage if needed
-          if (res.data.role === "hr") navigate("/hr");
-          else navigate("/employee");
-        }
-      })
-      .catch(() => setError("Server error"));
+    setError("");
+    try {
+      const res = await api.post("/login", { username, password, role });
+      if (res.data && res.data.username) {
+        localStorage.setItem("username", res.data.username);
+        localStorage.setItem("role", res.data.role);
+        if (res.data.role === "hr") navigate("/hr");
+        else navigate("/employee");
+      } else {
+        setError("Login failed");
+      }
+    } catch (err) {
+      const msg = err.response?.data?.detail || err.response?.data?.error || "Server error";
+      setError(msg);
+    }
   };
 
   return (
@@ -36,8 +40,8 @@ const Login = () => {
         </select>
         <label>Username:</label>
         <input type="text" value={username} onChange={e => setUsername(e.target.value)} required />
-        <label>Password:</label>
-        <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+  <label>Password:</label>
+  <input type="password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={72} />
         <button className="request-btn" type="submit">Login</button>
       </form>
       {error && <div style={{ color: "red", marginTop: 10 }}>{error}</div>}
