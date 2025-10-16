@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException, status, Query
 from fastapi.middleware.cors import CORSMiddleware
-from langchain import OpenAI
-from passlib.context import CryptContext
+from langchain_community.llms import OpenAI
+from pwdlib import PasswordHash
+from pwdlib.hashers.bcrypt import BcryptHasher
 from datetime import datetime
 from app.db import db  # async MongoDB connection
 from app.models import UserCreate
@@ -9,12 +10,12 @@ from app.schemas import QueryRequest
 from app.llm_agent import generate_sql_json
 from app.validator import validate_query
 
-# Configure bcrypt correctly
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Configure bcrypt hasher explicitly with pwdlib
+pwd_context = PasswordHash((BcryptHasher(),))
 
 app = FastAPI(title="Natural Language Leave Management (MongoDB)")
 
-# ✅ Updated CORS configuration
+# CORS setup
 origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -24,13 +25,13 @@ origins = [
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,      # For development, can temporarily set ["*"]
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ✅ SIGNUP Endpoint
+# SIGNUP Endpoint
 @app.post("/signup")
 async def signup(user: UserCreate):
     if not user.username or not user.password:
@@ -46,20 +47,17 @@ async def signup(user: UserCreate):
             detail="Username already exists.",
         )
 
-    # ✅ Ensure password truncation before encoding (bcrypt limit = 72 bytes)
-    password = user.password[:72]
-    hashed_pw = pwd_context.hash(password)
+    hashed_pw = pwd_context.hash(user.password)
 
     user_doc = {
         "username": user.username,
         "password": hashed_pw,
         "role": user.role,
     }
-
     await db.users.insert_one(user_doc)
     return {"status": "success", "message": "User created successfully."}
 
-# ✅ LOGIN Endpoint
+# LOGIN Endpoint
 @app.post("/login")
 async def login(user: UserCreate):
     if not user.username or not user.password:
@@ -75,16 +73,7 @@ async def login(user: UserCreate):
             detail="Invalid username or password.",
         )
 
-    password = user.password[:72]
-
-    try:
-        valid = pwd_context.verify(password, db_user["password"])
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid password format.",
-        )
-
+    valid = pwd_context.verify(user.password, db_user["password"])
     if not valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -96,6 +85,7 @@ async def login(user: UserCreate):
         "username": db_user["username"],
         "role": db_user.get("role", "employee"),
     }
+
 
 # ✅ Query Processing Endpoint
 @app.post("/process_query/")

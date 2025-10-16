@@ -33,8 +33,13 @@ const Navbar = () => {
 
       <div className="navbar-right">
         <Link to="/" className="manager-view-btn">Home</Link>
-        <Link to="/employee" className="manager-view-btn">Employee</Link>
-        <Link to="/hr" className="manager-view-btn">HR</Link>
+        {/* Show only the dashboard relevant to the logged-in user's role */}
+        {role === "employee" && (
+          <Link to="/employee" className="manager-view-btn">Employee</Link>
+        )}
+        {role === "hr" && (
+          <Link to="/hr" className="manager-view-btn">HR</Link>
+        )}
 
         {username ? (
           <>
