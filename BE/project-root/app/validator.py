@@ -3,7 +3,7 @@ ALLOWED_TABLES = ["employees"]
 
 # Expected columns for each table
 EXPECTED_COLUMNS = {
-    "employees": ["employee_name", "start_date", "end_date", "reason"]
+    "employees": ["employee_name", "start_date", "end_date", "reason", "leave_type"]
 }
 
 def validate_query(query_json):

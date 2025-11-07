@@ -9,4 +9,4 @@ python-dotenv==1.0.1
 httpx==1.2.3
 pymongo==4.7.1
 certifi==2025.9.1
-passlib[bcrypt]==1.7.4
+pwdlib[bcrypt]==1.0.0

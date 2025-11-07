@@ -4,8 +4,53 @@
     "output": {
       "action": "insert",
       "table": "employees",
-      "columns": ["employee_name", "start_date", "end_date", "reason"],
-      "values": ["Alice", "2025-10-10", "2025-10-12", "fever"]
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["Alice", "2025-10-10", "2025-10-12", "fever", "SL"]
+    }
+  },
+  {
+    "input": "I need vacation leave next Monday for personal reasons",
+    "output": {
+      "action": "insert",
+      "table": "employees",
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["{employee_name}", "{start_date}", "{end_date}", "personal reasons", "VL"]
+    }
+  },
+  {
+    "input": "Apply for maternity leave from March 1 to April 30",
+    "output": {
+      "action": "insert",
+      "table": "employees",
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["{employee_name}", "2025-03-01", "2025-04-30", "maternity", "ML"]
+    }
+  },
+  {
+    "input": "I want casual leave tomorrow",
+    "output": {
+      "action": "insert",
+      "table": "employees",
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["{employee_name}", "{start_date}", "{end_date}", "casual leave", "CL"]
+    }
+  },
+  {
+    "input": "Request unpaid leave for next week",
+    "output": {
+      "action": "insert",
+      "table": "employees",
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["{employee_name}", "{start_date}", "{end_date}", "unpaid leave", "UL"]
+    }
+  },
+  {
+    "input": "Cancel my leave and apply new one for next Monday",
+    "output": {
+      "action": "insert",
+      "table": "employees",
+      "columns": ["employee_name", "start_date", "end_date", "reason", "leave_type"],
+      "values": ["{employee_name}", "{start_date}", "{end_date}", "new leave request", "{leave_type}"]
     }
   },
   {
@@ -15,6 +60,15 @@
       "table": "employees",
       "columns": [],
       "values": []
+    }
+  },
+  {
+    "input": "Show my leave requests",
+    "output": {
+      "action": "select",
+      "table": "employees",
+      "columns": ["employee_name"],
+      "values": ["{employee_name}"]
     }
   }
 ]

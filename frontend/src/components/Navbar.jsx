@@ -1,26 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../assets/Navbar.css";
 
-const Navbar = () => {
+const Navbar = ({ authState, setAuthState }) => {
   const navigate = useNavigate();
-  const [username, setUsername] = useState(() => localStorage.getItem("username"));
-  const [role, setRole] = useState(() => localStorage.getItem("role"));
-
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === "username") setUsername(e.newValue);
-      if (e.key === "role") setRole(e.newValue);
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("username");
     localStorage.removeItem("role");
-    setUsername(null);
-    setRole(null);
+    setAuthState({
+      isAuthenticated: false,
+      username: null,
+      role: null,
+      loading: false,
+    });
     navigate("/");
   };
 
@@ -32,22 +25,30 @@ const Navbar = () => {
       </div>
 
       <div className="navbar-right">
-        <Link to="/" className="manager-view-btn">Home</Link>
-        {/* Show only the dashboard relevant to the logged-in user's role */}
-        {role === "employee" && (
-          <Link to="/employee" className="manager-view-btn">Employee</Link>
+        {/* Only show Home link when NOT logged in */}
+        {!authState.isAuthenticated && (
+          <Link to="/" className="manager-view-btn">Home</Link>
         )}
-        {role === "hr" && (
-          <Link to="/hr" className="manager-view-btn">HR</Link>
+        
+        {/* Show dashboard links when logged in */}
+        {authState.isAuthenticated && authState.role === "employee" && (
+          <Link to="/employee" className="manager-view-btn">Dashboard</Link>
+        )}
+        {authState.isAuthenticated && authState.role === "hr" && (
+          <Link to="/hr" className="manager-view-btn">Dashboard</Link>
         )}
 
-        {username ? (
+        {authState.isAuthenticated ? (
           <>
             <div className="profile">
-              <div className="avatar">{username.charAt(0).toUpperCase()}</div>
-              <div className="profile-name">{username}</div>
+              <div className="avatar">
+                {authState.username?.charAt(0).toUpperCase() || "U"}
+              </div>
+              <div className="profile-name">{authState.username}</div>
             </div>
-            <button className="manager-view-btn" onClick={handleLogout}>Logout</button>
+            <button className="manager-view-btn" onClick={handleLogout}>
+              Logout
+            </button>
           </>
         ) : (
           <>
